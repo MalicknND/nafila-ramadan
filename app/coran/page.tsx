@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import CoranTabs from "@/components/CoranTabs";
 import SuraIndex from "@/components/SuraIndex";
 import quranIndex from "@/public/quran/index.json";
 
@@ -16,8 +17,9 @@ export default function CoranPage() {
         <div className="mb-6 text-center">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary">Riwayat Warsh</p>
           <h1 className="font-amiri text-4xl font-bold text-foreground">Le Saint Coran</h1>
-          <p className="mt-2 text-sm text-muted-foreground">114 sourates · texte complet en riwayat Warsh</p>
+          <p className="mt-2 text-sm text-muted-foreground">114 sourates · 30 juz · texte complet en riwayat Warsh</p>
         </div>
+        <CoranTabs active="sourates" />
         <SuraIndex suras={quranIndex} />
       </main>
     </div>

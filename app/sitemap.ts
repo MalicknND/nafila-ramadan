@@ -21,6 +21,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
+  const juz = Array.from({ length: 30 }, (_, i) => ({
+    url: `${SITE_URL}/coran/juz/${i + 1}`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "yearly" as const,
+    priority: 0.5,
+  }));
+
   return [
     {
       url: SITE_URL,
@@ -35,6 +42,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.7,
     },
+    {
+      url: `${SITE_URL}/coran/juz`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    },
     ...suras,
+    ...juz,
   ];
 }
