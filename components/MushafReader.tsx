@@ -1,17 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import WarshText, { BASMALA } from "@/components/WarshText";
 import { useBookmarks } from "@/lib/bookmarks";
-import { TOTAL_PAGES, toArabicDigits, type MushafPage } from "@/lib/mushaf";
+import { TOTAL_PAGES, toArabicDigits, type MushafAyah, type MushafPage, type MushafSegment } from "@/lib/mushaf";
+import { MAX_ZOOM, ZOOM_FACTORS, useReaderZoom } from "@/lib/readerZoom";
 
 const MIN_FONT = 9; // px
 const MAX_FONT = 38; // px
 const BASE_LINE = 1.95;
 const MAX_LINE = 3.1;
+
+const ENTER_KEY = "nafila-reader-enter";
+
+interface SegView {
+  seg: MushafSegment;
+  ayahs: MushafAyah[];
+  showHeader: boolean;
+}
+
+function Segs({ views, p }: { views: SegView[]; p: number }) {
+  return (
+    <>
+      {views.map(({ seg, ayahs, showHeader }) => (
+        <section key={`${seg.s}-${ayahs[0].n}`}>
+          {showHeader && (
+            <header className="relative my-[0.3em] overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 py-[0.25em] text-center [text-align-last:center]">
+              <div className="bg-star-pattern pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
+              <p className="font-warsh relative text-[1.25em] leading-[1.5] text-foreground" dir="rtl" lang="ar">
+                {seg.ar}
+              </p>
+              {seg.s !== 9 && (
+                <p className="font-warsh relative text-[0.9em] leading-[1.6] text-primary" dir="rtl" lang="ar">
+                  {BASMALA}
+                </p>
+              )}
+            </header>
+          )}
+          <WarshText
+            ayahs={ayahs.map((a) => ({ ...a, p: String(p) }))}
+            className="text-justify"
+            lineHeight="inherit"
+            fontSize="1em"
+          />
+        </section>
+      ))}
+    </>
+  );
+}
 
 /**
  * Lecture d'une page du mushaf Warsh : pas de défilement ni de zoom.
@@ -30,17 +69,54 @@ export default function MushafReader({ page }: { page: MushafPage }) {
   const prevPage = page.p > 1 ? page.p - 1 : null;
   const bookmarked = has(page.p);
   const suraNames = page.segs.map((s) => s.en).filter((n, i, a) => a.indexOf(n) === i);
+  const { zoom, setZoom } = useReaderZoom();
 
-  // Ajuste la taille du texte (puis l'interligne) pour remplir toute la hauteur disponible
-  const fit = useCallback(() => {
-    const box = boxRef.current;
-    const el = flowRef.current;
-    if (!box || !el || box.clientHeight === 0) return;
-    const H = box.clientHeight;
+  const measRef = useRef<HTMLDivElement>(null);
+  const measFlowRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef(0); // 0 = zoom 0 (page entière), sinon taille cible en px
+  const [entry] = useState(() => {
+    if (typeof window === "undefined") return "first";
+    try {
+      const v = sessionStorage.getItem(ENTER_KEY);
+      sessionStorage.removeItem(ENTER_KEY);
+      return v === "last" ? "last" : "first";
+    } catch {
+      return "first";
+    }
+  });
+  const anchorRef = useRef(entry === "last" ? Number.MAX_SAFE_INTEGER : 0);
+  // ends[i] = indice (exclu) du dernier verset du morceau i ; chaque morceau se termine par une fin de verset
+  const [ends, setEnds] = useState<number[] | null>(null);
+  const [sub, setSub] = useState(0);
 
+  const flat = useMemo(() => page.segs.flatMap((seg, si) => seg.ayahs.map((_, ai) => ({ si, ai }))), [page.segs]);
+  const total = flat.length;
+
+  const rangeStart = (i: number) => (i === 0 || !ends ? 0 : ends[i - 1]);
+  const views = useMemo<SegView[]>(() => {
+    const from = ends ? (sub === 0 ? 0 : ends[sub - 1]) : 0;
+    const to = ends ? ends[Math.min(sub, ends.length - 1)] : total;
+    const out: SegView[] = [];
+    page.segs.forEach((seg, si) => {
+      const ayahs: MushafAyah[] = [];
+      let first = false;
+      flat.forEach((f, k) => {
+        if (f.si === si && k >= from && k < to) {
+          if (f.ai === 0) first = true;
+          ayahs.push(seg.ayahs[f.ai]);
+        }
+      });
+      if (ayahs.length) out.push({ seg, ayahs, showHeader: seg.start && first });
+    });
+    return out;
+  }, [page.segs, flat, ends, sub, total]);
+  const allViews = useMemo<SegView[]>(
+    () => page.segs.map((seg) => ({ seg, ayahs: seg.ayahs, showHeader: seg.start })),
+    [page.segs],
+  );
+
+  const fitFont = (el: HTMLElement, H: number, lo: number, hi: number) => {
     el.style.lineHeight = String(BASE_LINE);
-    let lo = MIN_FONT;
-    let hi = MAX_FONT;
     for (let i = 0; i < 14; i++) {
       const mid = (lo + hi) / 2;
       el.style.fontSize = `${mid}px`;
@@ -48,6 +124,67 @@ export default function MushafReader({ page }: { page: MushafPage }) {
       else hi = mid;
     }
     el.style.fontSize = `${lo}px`;
+    return lo;
+  };
+
+  // Découpe la page en morceaux qui remplissent l'écran à la taille de zoom choisie, chacun terminé par une fin de verset
+  const compute = useCallback(() => {
+    const box = boxRef.current;
+    const meas = measRef.current;
+    const mf = measFlowRef.current;
+    if (!box || !meas || !mf || box.clientHeight === 0) return;
+    const H = box.clientHeight;
+    meas.style.width = `${box.clientWidth}px`;
+    const base = fitFont(mf, H, MIN_FONT, MAX_FONT);
+    let next: number[];
+    if (zoom === 0 || total <= 1) {
+      targetRef.current = 0;
+      next = [total];
+    } else {
+      const F = Math.min(44, base * ZOOM_FACTORS[zoom]);
+      targetRef.current = F;
+      mf.style.fontSize = `${F}px`;
+      mf.style.lineHeight = String(BASE_LINE);
+      const spans = Array.from(mf.querySelectorAll("p > span"));
+      const sections = Array.from(mf.querySelectorAll("section"));
+      const lineH = F * BASE_LINE;
+      const topOf = (k: number) => {
+        const { si, ai } = flat[k];
+        const r = spans[k].getClientRects()[0];
+        if (ai === 0 && page.segs[si].start) {
+          const h = sections[si].querySelector("header");
+          if (h) return h.getBoundingClientRect().top;
+        }
+        return r.top - Math.max(0, (lineH - r.height) / 2);
+      };
+      const bottomOf = (k: number) => {
+        const rs = spans[k].getClientRects();
+        const r = rs[rs.length - 1];
+        return r.bottom + Math.max(0, (lineH - r.height) / 2);
+      };
+      next = [];
+      let start = 0;
+      while (start < total) {
+        const top = topOf(start);
+        let end = start + 1;
+        while (end < total && bottomOf(end) - top <= H * 0.97) end++;
+        next.push(end);
+        start = end;
+      }
+    }
+    setEnds((prev) => (prev && prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
+    const idx = next.findIndex((e) => e > anchorRef.current);
+    setSub(idx === -1 ? next.length - 1 : idx);
+  }, [zoom, total, flat, page.segs]);
+
+  // Ajuste la taille du texte (puis l'interligne) du morceau affiché pour remplir toute la hauteur disponible
+  const fit = useCallback(() => {
+    const box = boxRef.current;
+    const el = flowRef.current;
+    if (!box || !el || box.clientHeight === 0) return;
+    const H = box.clientHeight;
+    const hi = targetRef.current === 0 ? MAX_FONT : targetRef.current * 1.1;
+    fitFont(el, H, MIN_FONT, hi);
 
     // Répartit l'espace restant dans l'interligne pour atteindre le bas de l'écran
     let a = BASE_LINE;
@@ -67,35 +204,52 @@ export default function MushafReader({ page }: { page: MushafPage }) {
     const rects = lastSpan?.getClientRects();
     if (rects && rects.length > 0) {
       const r = rects[rects.length - 1];
-      const box = el.getBoundingClientRect();
-      const fill = (box.right - r.left) / box.width;
+      const b2 = el.getBoundingClientRect();
+      const fill = (b2.right - r.left) / b2.width;
       if (fill > 0.6) el.style.textAlignLast = "justify";
     }
   }, []);
 
   useLayoutEffect(() => {
+    compute();
+  }, [compute, page.p]);
+
+  useLayoutEffect(() => {
     fit();
-  }, [fit, page.p]);
+    if (ends) anchorRef.current = rangeStart(sub);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit, ends, sub, page.p]);
 
   useEffect(() => {
     const box = boxRef.current;
-    const ro = box ? new ResizeObserver(() => fit()) : null;
+    const ro = box ? new ResizeObserver(() => compute()) : null;
     if (box && ro) ro.observe(box);
     const fonts = document.fonts;
-    fonts?.ready.then(fit);
-    fonts?.addEventListener?.("loadingdone", fit);
+    fonts?.ready.then(compute);
+    fonts?.addEventListener?.("loadingdone", compute);
     return () => {
       ro?.disconnect();
-      fonts?.removeEventListener?.("loadingdone", fit);
+      fonts?.removeEventListener?.("loadingdone", compute);
     };
-  }, [fit]);
+  }, [compute]);
+
+  const count = ends ? ends.length : 1;
+  const hasNext = sub < count - 1 || !!nextPage;
+  const hasPrev = sub > 0 || !!prevPage;
 
   const goNext = useCallback(() => {
-    if (nextPage) router.push(`/coran/page/${nextPage}`);
-  }, [nextPage, router]);
+    if (sub < count - 1) setSub(sub + 1);
+    else if (nextPage) router.push(`/coran/page/${nextPage}`);
+  }, [sub, count, nextPage, router]);
   const goPrev = useCallback(() => {
-    if (prevPage) router.push(`/coran/page/${prevPage}`);
-  }, [prevPage, router]);
+    if (sub > 0) setSub(sub - 1);
+    else if (prevPage) {
+      try {
+        sessionStorage.setItem(ENTER_KEY, "last");
+      } catch {}
+      router.push(`/coran/page/${prevPage}`);
+    }
+  }, [sub, prevPage, router]);
 
   // Clavier : ← suivant, → précédent (sens de lecture arabe)
   useEffect(() => {
@@ -150,36 +304,43 @@ export default function MushafReader({ page }: { page: MushafPage }) {
             </p>
             <p className="truncate font-amiri text-lg font-bold leading-tight text-foreground">{suraNames.join(" · ")}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => setZoom(zoom - 1)}
+            disabled={zoom === 0}
+            aria-label="Réduire le texte"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:border-primary/50 disabled:pointer-events-none disabled:opacity-30"
+          >
+            <ZoomOut className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(zoom + 1)}
+            disabled={zoom === MAX_ZOOM}
+            aria-label="Agrandir le texte"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:border-primary/50 disabled:pointer-events-none disabled:opacity-30"
+          >
+            <ZoomIn className="h-5 w-5" />
+          </button>
         </div>
       </div>
 
       {/* Page : occupe tout l'espace entre l'en-tête et la barre du bas */}
-      <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 px-4 py-3">
+      <main className="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 px-4 py-3">
         <div ref={boxRef} className="flex h-full w-full items-center overflow-hidden">
           <div ref={flowRef} className="w-full" style={{ fontSize: "20px", lineHeight: BASE_LINE }}>
-            {page.segs.map((seg) => (
-              <section key={`${seg.s}-${seg.ayahs[0].n}`}>
-                {seg.start && (
-                  <header className="relative my-[0.3em] overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 py-[0.25em] text-center [text-align-last:center]">
-                    <div className="bg-star-pattern pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
-                    <p className="font-warsh relative text-[1.25em] leading-[1.5] text-foreground" dir="rtl" lang="ar">
-                      {seg.ar}
-                    </p>
-                    {seg.s !== 9 && (
-                      <p className="font-warsh relative text-[0.9em] leading-[1.6] text-primary" dir="rtl" lang="ar">
-                        {BASMALA}
-                      </p>
-                    )}
-                  </header>
-                )}
-                <WarshText
-                  ayahs={seg.ayahs.map((a) => ({ ...a, p: String(page.p) }))}
-                  className="text-justify"
-                  lineHeight="inherit"
-                  fontSize="1em"
-                />
-              </section>
-            ))}
+            <Segs views={views} p={page.p} />
+          </div>
+        </div>
+        {/* Copie invisible de la page entière, servant uniquement à mesurer le découpage */}
+        <div
+          ref={measRef}
+          aria-hidden
+          className="pointer-events-none invisible absolute left-4 top-3 -z-10"
+          style={{ width: 0 }}
+        >
+          <div ref={measFlowRef} className="w-full" style={{ fontSize: "20px", lineHeight: BASE_LINE }}>
+            <Segs views={allViews} p={page.p} />
           </div>
         </div>
       </main>
@@ -192,15 +353,20 @@ export default function MushafReader({ page }: { page: MushafPage }) {
         <div className="mx-auto max-w-2xl px-4 pb-2 pt-2">
           <div className="mb-2 flex items-center justify-between">
             {/* Gauche = suivant (lecture de droite à gauche) */}
-            <button type="button" onClick={goNext} disabled={!nextPage} aria-label="Page suivante" className={navBtn}>
+            <button type="button" onClick={goNext} disabled={!hasNext} aria-label="Page suivante" className={navBtn}>
               <ChevronLeft className="h-6 w-6" />
             </button>
 
             <div className="rounded-full border border-border bg-card px-5 py-1" aria-label={`Page ${page.p} sur ${TOTAL_PAGES}`}>
               <span className="font-amiri text-xl font-bold leading-none text-foreground">{toArabicDigits(page.p)}</span>
+              {count > 1 && (
+                <span className="ml-2 text-xs font-semibold text-muted-foreground">
+                  {sub + 1}/{count}
+                </span>
+              )}
             </div>
 
-            <button type="button" onClick={goPrev} disabled={!prevPage} aria-label="Page précédente" className={navBtn}>
+            <button type="button" onClick={goPrev} disabled={!hasPrev} aria-label="Page précédente" className={navBtn}>
               <ChevronRight className="h-6 w-6" />
             </button>
           </div>
