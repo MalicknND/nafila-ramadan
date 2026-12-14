@@ -2,53 +2,60 @@
 
 import { useRef, useState, useCallback } from "react";
 import { Download, Share2, Copy } from "lucide-react";
-import html2canvas from "html2canvas";
-import type { NafilaNight } from "@/types";
-import type { Language } from "@/types";
+import { toCanvas } from "html-to-image";
+import { cn } from "@/lib/utils";
+import type { NafilaNight, Language } from "@/types";
+import quranIndex from "@/public/quran/index.json";
 
-// Couleurs du thème sombre (style doré/élégant)
+// Palette sombre (alignée sur le thème du site)
 const COLORS = {
   background: "hsl(150, 30%, 8%)",
   card: "hsl(150, 25%, 12%)",
   foreground: "hsl(40, 25%, 90%)",
   primary: "hsl(38, 60%, 55%)",
   muted: "hsl(40, 15%, 60%)",
-  border: "hsl(150, 15%, 20%)",
-  secondary: "hsl(150, 20%, 18%)",
+  border: "hsl(150, 15%, 22%)",
 };
 
+const STAR_PATTERN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l4.6 9.4L38 9l-4.4 9.4L43 24l-9.4 5.6L38 39l-9.4-4.4L24 44l-4.6-9.4L10 39l4.4-9.4L5 24l9.4-5.6L10 9l9.4 4.4z' fill='none' stroke='%23c9a24b' stroke-width='1.2'/%3E%3C/svg%3E\")";
+
+const AMIRI = "var(--font-amiri-src), 'Amiri', serif";
+const ACTION_CLASS =
+  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-foreground hover:bg-secondary/50 disabled:opacity-50";
 const EXPORT_WIDTH = 1080;
 const SCALE = 2;
 
+type ExportFormat = "post" | "story" | "whatsapp";
+
+const FORMATS: { key: ExportFormat; label: string; hint: string; height: number | null }[] = [
+  { key: "post", label: "Post", hint: "1080×1440 · Instagram", height: 1440 },
+  { key: "story", label: "Story", hint: "1080×1920 · Story", height: 1920 },
+  { key: "whatsapp", label: "WhatsApp", hint: "Hauteur libre", height: null },
+];
+
+const arabicByNumber = new Map<number, string>(
+  (quranIndex as { n: number; ar: string }[]).map((s) => [s.n, s.ar])
+);
+
 interface ExportImageButtonProps {
   night: NafilaNight;
-  lang: Language; // langue des bienfaits uniquement
+  lang: Language; // langue des bienfaits
 }
 
-export default function ExportImageButton({
-  night,
-  lang: benefitsLang,
-}: ExportImageButtonProps) {
+export default function ExportImageButton({ night, lang: benefitsLang }: ExportImageButtonProps) {
   const exportRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>("post");
   const [error, setError] = useState<string | null>(null);
 
-  const getTitle = () => night.titleFrench;
-  const getBenefits = () =>
-    benefitsLang === "wo" ? night.benefitsWolof : night.benefitsFrench;
-  const getSurahName = (surah: { name: string; nameWolof: string }) =>
-    surah.name;
+  const benefits = (benefitsLang === "wo" ? night.benefitsWolof : night.benefitsFrench).trim();
 
   const getExportText = () => {
-    const surahsText = night.surahs
-      .map((s) => `${s.name}\n×${s.count}`)
-      .join("\n\n");
-    const benefits = getBenefits();
-    let text = `${night.titleFrench}\nInstructions\n${night.rakaat} Rakaat\n\n${surahsText}`;
-    if (night.extraInstructions) {
-      text += `\n\n${night.extraInstructions.fr}`;
-    }
+    const surahsText = night.surahs.map((s) => `${s.name} ×${s.count}`).join("\n");
+    let text = `Nafila Ramadan · Nuit ${night.night}\n${night.titleFrench}\n${night.rakaat} Rakaat\n\n${surahsText}`;
+    if (night.extraInstructions) text += `\n\n${night.extraInstructions.fr}`;
     text += `\n\nNjariñ / Bienfaits\n${benefits}`;
     return text;
   };
@@ -56,36 +63,58 @@ export default function ExportImageButton({
   const generateImage = useCallback(async (): Promise<Blob | null> => {
     const el = exportRef.current;
     if (!el) return null;
+    const target = FORMATS.find((f) => f.key === format)!;
 
     try {
+      // Polices : attendre qu'elles soient prêtes pour que le rendu soit identique à l'écran
+      if (document.fonts) {
+        await Promise.all([
+          document.fonts.load("40px UthmanicWarsh"),
+          document.fonts.load("700 40px " + AMIRI),
+          document.fonts.load("500 28px Inter"),
+        ]).catch(() => undefined);
+        await document.fonts.ready;
+      }
       await new Promise((r) => setTimeout(r, 100));
 
-      const canvas = await html2canvas(el, {
-        scale: SCALE,
-        useCORS: true,
-        allowTaint: true,
+      // Safari (iOS) charge les polices/images au 1er passage : un premier rendu « à blanc » stabilise le second
+      const options = {
+        pixelRatio: SCALE,
         backgroundColor: COLORS.background,
-        logging: false,
+        cacheBust: true,
         width: EXPORT_WIDTH,
-        windowWidth: EXPORT_WIDTH,
-        imageTimeout: 8000,
-        onclone: (_doc, clonedEl) => {
-          clonedEl.style.opacity = "1";
-        },
-      });
+        style: { opacity: "1" },
+      };
+      await toCanvas(el, options).catch(() => undefined);
+      const natural = await toCanvas(el, options);
 
-      return new Promise((resolve, reject) => {
-        canvas.toBlob(
-          (blob) => (blob ? resolve(blob) : reject(new Error("Export failed"))),
-          "image/png",
-          1.0,
-        );
+      let canvas = natural;
+      if (target.height) {
+        // Cadre fixe (3:4 ou 9:16) : le contenu est centré et réduit si besoin, jamais rogné
+        const W = EXPORT_WIDTH * SCALE;
+        const H = target.height * SCALE;
+        const s = Math.min(W / natural.width, H / natural.height, 1);
+        const w = natural.width * s;
+        const h = natural.height * s;
+        canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillStyle = COLORS.background;
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(natural, (W - w) / 2, (H - h) / 2, w, h);
+      }
+
+      return await new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Export failed"))), "image/png", 1.0);
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d'export");
       return null;
     }
-  }, []);
+  }, [format]);
+
+  const fileName = `nafila-nuit-${night.night}-${format}.png`;
 
   const handleDownload = async () => {
     setIsLoading(true);
@@ -95,7 +124,7 @@ export default function ExportImageButton({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `nafila-nuit-${night.night}-ramadan.png`;
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -109,26 +138,18 @@ export default function ExportImageButton({
     const blob = await generateImage();
     if (blob && navigator.share) {
       try {
-        const file = new File([blob], `nafila-nuit-${night.night}.png`, {
-          type: "image/png",
-        });
-        const canShareFiles =
-          !navigator.canShare || navigator.canShare({ files: [file] });
+        const file = new File([blob], fileName, { type: "image/png" });
+        const canShareFiles = !navigator.canShare || navigator.canShare({ files: [file] });
         if (canShareFiles) {
-          await navigator.share({
-            files: [file],
-            title: `Nafila Nuit ${night.night}`,
-            text: getExportText(),
-          });
+          await navigator.share({ files: [file], title: `Nafila Nuit ${night.night}`, text: getExportText() });
         } else {
           await navigator.share({
             title: `Nafila Nuit ${night.night}`,
-            text: `${getExportText()}\n\nTéléchargez l'app: ${typeof window !== "undefined" ? window.location.origin : ""}`,
+            text: `${getExportText()}\n\nnafila-ramadan.com`,
           });
         }
       } catch (err) {
-        if ((err as Error).name !== "AbortError")
-          setError("Le partage n'est pas disponible");
+        if ((err as Error).name !== "AbortError") setError("Le partage n'est pas disponible");
       }
     } else {
       setError("Le partage n'est pas disponible");
@@ -143,13 +164,7 @@ export default function ExportImageButton({
     const blob = await generateImage();
     if (blob && navigator.clipboard?.write) {
       try {
-        const text = getExportText();
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            "image/png": blob,
-            "text/plain": new Blob([text], { type: "text/plain" }),
-          }),
-        ]);
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       } catch {
         setError("Copie non supportée");
       }
@@ -161,8 +176,7 @@ export default function ExportImageButton({
   };
 
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
-  const canCopy =
-    typeof navigator !== "undefined" && !!navigator.clipboard?.write;
+  const canCopy = typeof navigator !== "undefined" && !!navigator.clipboard?.write;
 
   return (
     <div className="relative w-full">
@@ -170,49 +184,46 @@ export default function ExportImageButton({
         type="button"
         onClick={() => setShowMenu(!showMenu)}
         disabled={isLoading}
-        className="flex min-w-0 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary px-4 py-3 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-primary-foreground disabled:opacity-60 sm:px-6"
+        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl border-2 border-primary px-4 py-3 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-primary-foreground disabled:opacity-60 sm:px-6"
       >
         <Download className="h-4 w-4 shrink-0" />
-        <span className="truncate">
-          {isLoading ? "..." : "Exporter en image"}
-        </span>
+        <span className="truncate">{isLoading ? "Création de l'image…" : "Exporter en image"}</span>
       </button>
 
       {showMenu && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setShowMenu(false)}
-            aria-hidden
-          />
-          <div className="absolute left-0 right-0 top-full z-50 mt-2 min-w-[200px] rounded-xl border border-border bg-card py-2 shadow-lg sm:left-auto sm:right-0">
-            <button
-              type="button"
-              onClick={handleDownload}
-              disabled={isLoading}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground hover:bg-secondary/50 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" />
-              Télécharger
-            </button>
+          <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} aria-hidden />
+          <div className="absolute left-0 right-0 top-full z-50 mt-2 min-w-[240px] rounded-2xl border border-border bg-card p-3 shadow-lg sm:left-auto sm:right-0">
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Format</p>
+            <div className="mb-3 grid grid-cols-3 gap-1 rounded-full bg-secondary/70 p-0.5" role="group" aria-label="Format de l'image">
+              {FORMATS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFormat(f.key)}
+                  aria-pressed={format === f.key}
+                  className={cn(
+                    "rounded-full px-2 py-1.5 text-xs font-semibold transition-colors",
+                    format === f.key ? "bg-primary text-primary-foreground" : "text-secondary-foreground"
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p className="mb-2 px-1 text-xs text-muted-foreground">{FORMATS.find((f) => f.key === format)!.hint}</p>
             {canShare && (
-              <button
-                type="button"
-                onClick={handleShare}
-                disabled={isLoading}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground hover:bg-secondary/50 disabled:opacity-50"
-              >
+              <button type="button" onClick={handleShare} disabled={isLoading} className={ACTION_CLASS}>
                 <Share2 className="h-4 w-4" />
                 Partager
               </button>
             )}
+            <button type="button" onClick={handleDownload} disabled={isLoading} className={ACTION_CLASS}>
+              <Download className="h-4 w-4" />
+              Télécharger
+            </button>
             {canCopy && (
-              <button
-                type="button"
-                onClick={handleCopy}
-                disabled={isLoading}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground hover:bg-secondary/50 disabled:opacity-50"
-              >
+              <button type="button" onClick={handleCopy} disabled={isLoading} className={ACTION_CLASS}>
                 <Copy className="h-4 w-4" />
                 Copier
               </button>
@@ -223,7 +234,7 @@ export default function ExportImageButton({
 
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
 
-      {/* Template invisible mais dans le viewport pour un rendu correct par html2canvas */}
+      {/* Modèle invisible, rendu par html-to-image à sa hauteur naturelle puis cadré selon le format */}
       <div
         ref={exportRef}
         style={{
@@ -234,152 +245,132 @@ export default function ExportImageButton({
           opacity: 0,
           pointerEvents: "none",
           width: EXPORT_WIDTH,
-          padding: 60,
+          padding: "56px 64px 48px",
           backgroundColor: COLORS.background,
-          fontFamily: "'Inter', 'Amiri', sans-serif",
+          backgroundImage: "radial-gradient(ellipse 90% 40% at 50% 0%, rgba(201,162,75,0.10), transparent)",
+          color: COLORS.foreground,
+          overflow: "hidden",
+          minHeight: FORMATS.find((f) => f.key === format)!.height ?? undefined,
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
         }}
         aria-hidden
       >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: STAR_PATTERN,
+            backgroundSize: "48px 48px",
+            opacity: 0.07,
+          }}
+        />
+        <div style={{ position: "relative", width: "100%" }}>
+        {/* Marque */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, marginBottom: 28 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" style={{ height: 76, width: "auto", objectFit: "contain" }} />
+          <span style={{ fontFamily: AMIRI, fontSize: 40, fontWeight: 700, color: COLORS.primary }}>Nafila Ramadan</span>
+        </div>
+
         {/* Titre */}
-        <div style={{ marginBottom: 48 }}>
-          {" "}
-          {/* ✅ Augmenté de 40 → 48 */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              gap: 16, // ✅ Augmenté de 12 → 16
-              marginBottom: 16, // ✅ Augmenté de 12 → 16
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Amiri', serif",
-                fontSize: 110, // ✅ ÉNORME : 84 → 110
-                fontWeight: 700,
-                color: COLORS.primary,
-              }}
-            >
-              {night.night}
-            </span>
-            <span
-              style={{
-                fontSize: 36, // ✅ Augmenté de 28 → 36
-                color: COLORS.muted,
-              }}
-            >
-              Nuit
-            </span>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <div style={{ fontSize: 26, letterSpacing: 8, textTransform: "uppercase", color: COLORS.muted, marginBottom: 6 }}>
+            Nuit
           </div>
-          <h2
-            style={{
-              fontFamily: "'Amiri', serif",
-              fontSize: 52, // ✅ Augmenté de 42 → 52
-              fontWeight: 700,
-              color: COLORS.foreground,
-            }}
-          >
-            {getTitle()}
+          <div style={{ fontFamily: AMIRI, fontSize: 150, lineHeight: 1, fontWeight: 700, color: COLORS.primary }}>
+            {night.night}
+          </div>
+          <h2 style={{ fontFamily: AMIRI, fontSize: 50, marginTop: 18, color: COLORS.foreground, fontWeight: 400 }}>
+            du mois de Ramadan
           </h2>
         </div>
 
         {/* Instructions */}
         <div
           style={{
-            marginBottom: 48, // ✅ Augmenté de 40 → 48
-            padding: 48, // ✅ Augmenté de 40 → 48
-            borderRadius: 16,
+            marginBottom: 28,
+            padding: 36,
+            borderRadius: 28,
             border: `1px solid ${COLORS.border}`,
             backgroundColor: COLORS.card,
           }}
         >
-          <h3
-            style={{
-              fontFamily: "'Amiri', serif",
-              fontSize: 32, // ✅ Augmenté de 26 → 32
-              fontWeight: 700,
-              color: COLORS.foreground,
-              marginBottom: 24, // ✅ Augmenté de 20 → 24
-            }}
-          >
-            Instructions
-          </h3>
-          <p
-            style={{
-              fontSize: 42, // ✅ Augmenté de 34 → 42
-              fontWeight: 600,
-              color: COLORS.primary,
-              marginBottom: 32, // ✅ Augmenté de 28 → 32
-            }}
-          >
-            {night.rakaat} Rakaat
-          </p>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
+            <span style={{ fontFamily: AMIRI, fontSize: 34, fontWeight: 700 }}>Instructions</span>
+            <span style={{ fontSize: 40, fontWeight: 700, color: COLORS.primary }}>{night.rakaat} Rakaat</span>
+          </div>
 
-          {/* Liste des sourates */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {" "}
-            {/* ✅ Augmenté de 10 → 14 */}
-            {night.surahs.map((surah, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "18px 24px", // ✅ Augmenté de 14px 20px → 18px 24px
-                  borderRadius: 10, // ✅ Augmenté de 8 → 10
-                  backgroundColor: "rgba(28, 41, 37, 0.5)",
-                }}
-              >
-                <span
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {night.surahs.map((surah, i) => {
+              const ar = surah.ayah ? null : arabicByNumber.get(surah.sura);
+              return (
+                <div
+                  key={i}
                   style={{
-                    fontWeight: 500,
-                    color: COLORS.foreground,
-                    fontSize: 28, // ✅ Augmenté de 22 → 28
+                    position: "relative",
+                    height: 80,
+                    borderRadius: 16,
+                    backgroundColor: "rgba(255,255,255,0.04)",
                   }}
                 >
-                  {getSurahName(surah)}
-                </span>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    height: 44, // ✅ Augmenté de 36 → 44
-                    minWidth: 66, // ✅ Augmenté de 56 → 66
-                    padding: "0 18px", // ✅ Augmenté de 14px → 18px
-                    borderRadius: 8, // ✅ Augmenté de 6 → 8
-                    backgroundColor: "rgba(201, 162, 39, 0.1)",
-                    fontSize: 22, // ✅ Augmenté de 17 → 22
-                    fontWeight: 600,
-                    color: COLORS.primary,
-                  }}
-                >
-                  ×{surah.count}
-                </span>
-              </div>
-            ))}
+                  <span style={{ position: "absolute", left: 24, top: 22, fontSize: 28, fontWeight: 600, lineHeight: "36px" }}>
+                    {surah.name}
+                  </span>
+                  {ar && (
+                    <span
+                      dir="rtl"
+                      lang="ar"
+                      style={{
+                        position: "absolute",
+                        right: 130,
+                        top: 18,
+                        fontFamily: "'UthmanicWarsh', serif",
+                        fontSize: 34,
+                        lineHeight: "44px",
+                        color: COLORS.muted,
+                      }}
+                    >
+                      {ar}
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      position: "absolute",
+                      right: 22,
+                      top: 17,
+                      display: "block",
+                      width: 84,
+                      height: 46,
+                      lineHeight: "46px",
+                      textAlign: "center",
+                      borderRadius: 12,
+                      backgroundColor: "rgba(201,162,75,0.14)",
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: COLORS.primary,
+                    }}
+                  >
+                    ×{surah.count}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           {night.extraInstructions && (
             <div
               style={{
-                marginTop: 28, // ✅ Augmenté de 24 → 28
-                padding: 24, // ✅ Augmenté de 20 → 24
-                borderRadius: 12, // ✅ Augmenté de 10 → 12
-                border: `1px solid ${COLORS.primary}4D`,
-                backgroundColor: "rgba(201, 162, 39, 0.08)",
+                marginTop: 24,
+                padding: 24,
+                borderRadius: 16,
+                border: "1px solid rgba(201,162,75,0.3)",
+                backgroundColor: "rgba(201,162,75,0.08)",
               }}
             >
-              <p
-                style={{
-                  fontSize: 20, // ✅ Augmenté de 16 → 20
-                  lineHeight: 1.8,
-                  color: COLORS.foreground,
-                }}
-              >
-                {night.extraInstructions.fr}
-              </p>
+              <p style={{ fontSize: 22, lineHeight: 1.7 }}>{night.extraInstructions.fr}</p>
             </div>
           )}
         </div>
@@ -387,70 +378,19 @@ export default function ExportImageButton({
         {/* Bienfaits */}
         <div
           style={{
-            marginBottom: 48, // ✅ Augmenté de 40 → 48
-            padding: 48, // ✅ Augmenté de 40 → 48
-            borderRadius: 16,
+            marginBottom: 28,
+            padding: 36,
+            borderRadius: 28,
             border: `1px solid ${COLORS.border}`,
             backgroundColor: COLORS.card,
           }}
         >
-          <h3
-            style={{
-              fontFamily: "'Amiri', serif",
-              fontSize: 32, // ✅ Augmenté de 26 → 32
-              fontWeight: 700,
-              color: COLORS.foreground,
-              marginBottom: 24, // ✅ Augmenté de 20 → 24
-            }}
-          >
-            Njariñ / Bienfaits
-          </h3>
-          <p
-            style={{
-              fontSize: 24, // ✅ Augmenté de 19 → 24
-              lineHeight: 2,
-              color: COLORS.foreground,
-              whiteSpace: "pre-line",
-            }}
-          >
-            {getBenefits()}
-          </p>
+          <div style={{ fontFamily: AMIRI, fontSize: 34, fontWeight: 700, marginBottom: 22 }}>Njariñ / Bienfaits</div>
+          <p style={{ fontSize: 25, lineHeight: 1.85, whiteSpace: "pre-line" }}>{benefits}</p>
         </div>
 
-        {/* Watermark avec logo */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 20, // ✅ Augmenté de 16 → 20
-            marginTop: 20, // ✅ Augmenté de 16 → 20
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="Nafila Ramadan"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-            style={{
-              height: 70, // ✅ Augmenté de 60 → 70
-              width: "auto",
-              objectFit: "contain",
-              opacity: 0.7,
-            }}
-          />
-          <p
-            style={{
-              fontSize: 18, // ✅ Augmenté de 15 → 18
-              color: COLORS.muted,
-              textAlign: "center",
-              opacity: 0.6,
-            }}
-          >
-            Nafila Ramadan
-          </p>
+        {/* Pied */}
+        <p style={{ textAlign: "center", fontSize: 24, letterSpacing: 2, color: COLORS.muted }}>nafila-ramadan.com</p>
         </div>
       </div>
     </div>
