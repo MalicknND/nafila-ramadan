@@ -29,9 +29,9 @@ const SCALE = 2;
 type ExportFormat = "post" | "story" | "whatsapp";
 
 const FORMATS: { key: ExportFormat; label: string; hint: string; height: number | null }[] = [
-  { key: "post", label: "Post", hint: "1080×1440 · Instagram", height: 1440 },
-  { key: "story", label: "Story", hint: "1080×1920 · Story", height: 1920 },
-  { key: "whatsapp", label: "WhatsApp", hint: "Hauteur libre", height: null },
+  { key: "post", label: "Post", hint: "1080×1440 (3:4) · Instagram, Facebook", height: 1440 },
+  { key: "story", label: "Story", hint: "1080×1920 (9:16) · Story, Statut, TikTok", height: 1920 },
+  { key: "whatsapp", label: "Chat", hint: "Hauteur libre · discussions (pas pour publier)", height: null },
 ];
 
 const arabicByNumber = new Map<number, string>(
@@ -77,32 +77,72 @@ export default function ExportImageButton({ night, lang: benefitsLang }: ExportI
       }
       await new Promise((r) => setTimeout(r, 100));
 
+      // Mise en page : pour un cadre fixe (3:4 ou 9:16), on élargit la mise en page jusqu'à ce que tout
+      // tienne dans le ratio exact, puis on réduit à 1080 px de large : rien n'est rogné, pas de bandes.
+      const prevWidth = el.style.width;
+      const prevMinHeight = el.style.minHeight;
+      const measure = (w: number) => {
+        el.style.width = `${w}px`;
+        el.style.minHeight = "0px";
+        return el.offsetHeight;
+      };
+      let layoutWidth = EXPORT_WIDTH;
+      let layoutHeight: number | undefined;
+      if (target.height) {
+        const ratio = target.height / EXPORT_WIDTH;
+        if (measure(EXPORT_WIDTH) > ratio * EXPORT_WIDTH) {
+          let lo = EXPORT_WIDTH;
+          let hi = EXPORT_WIDTH * 2.5;
+          for (let i = 0; i < 12; i++) {
+            const mid = (lo + hi) / 2;
+            if (measure(mid) <= ratio * mid) hi = mid;
+            else lo = mid;
+          }
+          layoutWidth = hi;
+        }
+        layoutHeight = Math.round(layoutWidth * ratio);
+        el.style.width = `${layoutWidth}px`;
+        el.style.minHeight = `${layoutHeight}px`;
+      } else {
+        measure(EXPORT_WIDTH);
+        el.style.minHeight = prevMinHeight;
+      }
+
       // Safari (iOS) charge les polices/images au 1er passage : un premier rendu « à blanc » stabilise le second
       const options = {
-        pixelRatio: SCALE,
+        pixelRatio: (EXPORT_WIDTH * SCALE) / layoutWidth,
         backgroundColor: COLORS.background,
         cacheBust: true,
-        width: EXPORT_WIDTH,
+        width: layoutWidth,
+        ...(layoutHeight ? { height: layoutHeight } : {}),
         style: { opacity: "1" },
       };
-      await toCanvas(el, options).catch(() => undefined);
-      const natural = await toCanvas(el, options);
+      let natural: HTMLCanvasElement;
+      try {
+        await toCanvas(el, options).catch(() => undefined);
+        natural = await toCanvas(el, options);
+      } finally {
+        el.style.width = prevWidth;
+        el.style.minHeight = prevMinHeight;
+      }
 
       let canvas = natural;
       if (target.height) {
-        // Cadre fixe (3:4 ou 9:16) : le contenu est centré et réduit si besoin, jamais rogné
+        // Garde-fou : dimensions exactes du format
         const W = EXPORT_WIDTH * SCALE;
         const H = target.height * SCALE;
-        const s = Math.min(W / natural.width, H / natural.height, 1);
-        const w = natural.width * s;
-        const h = natural.height * s;
-        canvas = document.createElement("canvas");
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d")!;
-        ctx.fillStyle = COLORS.background;
-        ctx.fillRect(0, 0, W, H);
-        ctx.drawImage(natural, (W - w) / 2, (H - h) / 2, w, h);
+        if (natural.width !== W || natural.height !== H) {
+          const s = Math.min(W / natural.width, H / natural.height);
+          const w = natural.width * s;
+          const h = natural.height * s;
+          canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext("2d")!;
+          ctx.fillStyle = COLORS.background;
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(natural, (W - w) / 2, (H - h) / 2, w, h);
+        }
       }
 
       return await new Promise((resolve, reject) => {
@@ -234,7 +274,7 @@ export default function ExportImageButton({ night, lang: benefitsLang }: ExportI
 
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
 
-      {/* Modèle invisible, rendu par html-to-image à sa hauteur naturelle puis cadré selon le format */}
+      {/* Modèle invisible, rendu par html2canvas à sa hauteur naturelle puis cadré selon le format */}
       <div
         ref={exportRef}
         style={{

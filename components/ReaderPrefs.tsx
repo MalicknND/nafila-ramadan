@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Tailles de lecture du texte arabe (rem) */
-export const READER_SIZES = [1.6, 2, 2.4, 2.9, 3.5] as const;
+export const READER_SIZES = [0.95, 1.1, 1.3, 1.55, 1.9, 2.3, 2.8, 3.4] as const;
 const KEY = "nafila-reader-size";
 const DEFAULT_LEVEL = 1;
 

@@ -14,15 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const suras = Array.from({ length: 114 }, (_, i) => ({
-    url: `${SITE_URL}/coran/${i + 1}`,
-    lastModified: LAST_MODIFIED,
-    changeFrequency: "yearly" as const,
-    priority: 0.5,
-  }));
-
-  const juz = Array.from({ length: 30 }, (_, i) => ({
-    url: `${SITE_URL}/coran/juz/${i + 1}`,
+  const pages = Array.from({ length: 604 }, (_, i) => ({
+    url: `${SITE_URL}/coran/page/${i + 1}`,
     lastModified: LAST_MODIFIED,
     changeFrequency: "yearly" as const,
     priority: 0.5,
@@ -48,7 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.6,
     },
-    ...suras,
-    ...juz,
+    ...pages,
   ];
 }

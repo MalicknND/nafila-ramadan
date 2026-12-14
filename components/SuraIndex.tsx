@@ -9,6 +9,8 @@ interface SuraMeta {
   ar: string;
   en: string;
   count: number;
+  /** Première page du mushaf de la sourate */
+  page: number;
 }
 
 const norm = (s: string) =>
@@ -43,7 +45,7 @@ export default function SuraIndex({ suras }: { suras: SuraMeta[] }) {
           {list.map((s) => (
             <li key={s.n}>
               <Link
-                href={`/coran/${s.n}`}
+                href={`/coran/page/${s.page}`}
                 className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">

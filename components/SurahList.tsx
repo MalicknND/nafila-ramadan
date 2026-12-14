@@ -22,17 +22,18 @@ function SurahText({ surah }: { surah: Surah }) {
     );
   }
   const ayahs = surah.ayah ? data.ayahs.filter((a) => a.n === surah.ayah) : data.ayahs;
+  const pageOfText = parseInt((surah.ayah ? ayahs[0] : data.ayahs[0])?.p ?? "1", 10) || 1;
 
   return (
     <div>
       <WarshText ayahs={ayahs} basmala={!surah.ayah} className="py-2" />
       <div className="mt-2 flex justify-center">
         <Link
-          href={`/coran/${surah.sura}`}
+          href={`/coran/page/${pageOfText}`}
           className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-primary"
         >
           <ExternalLink className="h-3 w-3" />
-          Ouvrir la sourate complète
+          {surah.ayah ? "Ouvrir la page dans le Coran" : "Lire la sourate dans le Coran"}
         </Link>
       </div>
     </div>

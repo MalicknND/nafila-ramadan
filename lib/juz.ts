@@ -9,4 +9,6 @@ export interface JuzMeta {
   segments: JuzSegment[];
   startAr: string;
   startEn: string;
+  /** Première page du mushaf du juz */
+  page: number;
 }

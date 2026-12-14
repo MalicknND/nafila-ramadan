@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Mail, MessageCircleQuestion, X } from "lucide-react";
 
 const SUGGESTIONS_EMAIL =
@@ -8,6 +9,10 @@ const SUGGESTIONS_EMAIL =
 
 export default function SuggestionsModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+
+  // Le lecteur de Coran a sa propre barre fixe en bas : on masque le bouton flottant
+  if (pathname.startsWith("/coran/page")) return null;
 
   return (
     <>
