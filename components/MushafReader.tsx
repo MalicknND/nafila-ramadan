@@ -15,6 +15,8 @@ const BASE_LINE = 1.95;
 const MAX_LINE = 3.1;
 
 const ENTER_KEY = "nafila-reader-enter";
+const DIR_KEY = "nafila-reader-dir";
+type Dir = "next" | "prev";
 
 interface SegView {
   seg: MushafSegment;
@@ -64,6 +66,11 @@ export default function MushafReader({ page }: { page: MushafPage }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const slideRef = useRef<HTMLDivElement>(null);
+  const dragX = useRef(0);
+  const dragging = useRef(false);
+  const busy = useRef(false);
+  const enterDir = useRef<Dir | null>(null);
 
   const nextPage = page.p < TOTAL_PAGES ? page.p + 1 : null;
   const prevPage = page.p > 1 ? page.p - 1 : null;
@@ -237,45 +244,144 @@ export default function MushafReader({ page }: { page: MushafPage }) {
   const hasNext = sub < count - 1 || !!nextPage;
   const hasPrev = sub > 0 || !!prevPage;
 
-  const goNext = useCallback(() => {
-    if (sub < count - 1) setSub(sub + 1);
-    else if (nextPage) router.push(`/coran/page/${nextPage}`);
-  }, [sub, count, nextPage, router]);
-  const goPrev = useCallback(() => {
-    if (sub > 0) setSub(sub - 1);
-    else if (prevPage) {
-      try {
-        sessionStorage.setItem(ENTER_KEY, "last");
-      } catch {}
-      router.push(`/coran/page/${prevPage}`);
+  // Précharge les pages voisines pour que le balayage soit instantané
+  useEffect(() => {
+    if (nextPage) router.prefetch(`/coran/page/${nextPage}`);
+    if (prevPage) router.prefetch(`/coran/page/${prevPage}`);
+  }, [nextPage, prevPage, router]);
+
+  const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  // Entrée du nouveau contenu : glisse depuis le côté d'où on tourne la page
+  const slideIn = useCallback((dir: Dir) => {
+    const el = slideRef.current;
+    if (!el || reduceMotion()) return;
+    el.getAnimations().forEach((a) => a.cancel());
+    const from = (dir === "next" ? -1 : 1) * el.offsetWidth * 0.6;
+    el.animate(
+      [
+        { transform: `translateX(${from}px)`, opacity: 0.2 },
+        { transform: "translateX(0)", opacity: 1 },
+      ],
+      { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, []);
+
+  // Nouvelle page : animation d'entrée selon le sens mémorisé avant la navigation
+  useLayoutEffect(() => {
+    let d: string | null = null;
+    try {
+      d = sessionStorage.getItem(DIR_KEY);
+      sessionStorage.removeItem(DIR_KEY);
+    } catch {}
+    if (d === "next" || d === "prev") slideIn(d);
+  }, [slideIn]);
+
+  // Nouveau morceau dans la même page
+  useLayoutEffect(() => {
+    if (enterDir.current) {
+      slideIn(enterDir.current);
+      enterDir.current = null;
+      busy.current = false;
     }
-  }, [sub, prevPage, router]);
+  }, [sub, slideIn]);
+
+  // Tourne la page : le contenu sort en glissant, puis on affiche la suite
+  const turn = useCallback(
+    async (dir: Dir) => {
+      if (busy.current) return;
+      const can = dir === "next" ? hasNext : hasPrev;
+      const el = slideRef.current;
+      if (!can || !el) {
+        dragging.current = false;
+        if (el) el.style.transform = "";
+        return;
+      }
+      busy.current = true;
+      const sign = dir === "next" ? 1 : -1;
+      if (!reduceMotion()) {
+        const anim = el.animate(
+          [
+            { transform: `translateX(${dragX.current}px)`, opacity: 1 },
+            { transform: `translateX(${sign * el.offsetWidth * 0.6}px)`, opacity: 0 },
+          ],
+          { duration: 150, easing: "ease-in", fill: "forwards" },
+        );
+        el.style.transform = "";
+        await anim.finished.catch(() => {});
+      }
+      dragX.current = 0;
+      dragging.current = false;
+      const inPage = dir === "next" ? sub < count - 1 : sub > 0;
+      if (inPage) {
+        enterDir.current = dir;
+        setSub(dir === "next" ? sub + 1 : sub - 1);
+        return;
+      }
+      try {
+        sessionStorage.setItem(DIR_KEY, dir);
+        if (dir === "prev") sessionStorage.setItem(ENTER_KEY, "last");
+      } catch {}
+      router.push(`/coran/page/${dir === "next" ? nextPage : prevPage}`);
+      window.setTimeout(() => (busy.current = false), 1500);
+    },
+    [hasNext, hasPrev, sub, count, nextPage, prevPage, router],
+  );
 
   // Clavier : ← suivant, → précédent (sens de lecture arabe)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") goNext();
-      if (e.key === "ArrowRight") goPrev();
+      if (e.key === "ArrowLeft") turn("next");
+      if (e.key === "ArrowRight") turn("prev");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, goPrev]);
+  }, [turn]);
 
   const onTouchStart = (e: React.TouchEvent) => {
+    if (busy.current) return;
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY };
+    dragX.current = 0;
+    dragging.current = false;
+  };
+  // La page suit le doigt pendant le balayage
+  const onTouchMove = (e: React.TouchEvent) => {
+    const start = touch.current;
+    const el = slideRef.current;
+    if (!start || !el) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (!dragging.current) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      dragging.current = true;
+    }
+    const allowed = dx > 0 ? hasNext : hasPrev;
+    dragX.current = allowed ? dx : dx * 0.2;
+    el.style.transform = `translateX(${dragX.current}px)`;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touch.current;
     touch.current = null;
+    const el = slideRef.current;
     if (!start) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-    // Balayer vers la droite = page suivante (on tourne la page comme dans un livre arabe)
-    if (dx > 0) goNext();
-    else goPrev();
+    if (Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.3) {
+      // Balayer vers la droite = page suivante (on tourne la page comme dans un livre arabe)
+      turn(dx > 0 ? "next" : "prev");
+      return;
+    }
+    // Pas assez loin : la page revient en place
+    if (el && dragging.current) {
+      const from = dragX.current;
+      el.style.transform = "";
+      if (!reduceMotion()) el.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(0)" }], { duration: 160, easing: "ease-out" });
+    }
+    dragging.current = false;
+    dragX.current = 0;
   };
 
   const navBtn =
@@ -286,6 +392,7 @@ export default function MushafReader({ page }: { page: MushafPage }) {
       className="fixed inset-0 z-30 flex flex-col overscroll-none bg-background"
       style={{ touchAction: "none" }}
       onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
       {/* En-tête */}
@@ -328,8 +435,10 @@ export default function MushafReader({ page }: { page: MushafPage }) {
       {/* Page : occupe tout l'espace entre l'en-tête et la barre du bas */}
       <main className="relative mx-auto flex min-h-0 w-full max-w-2xl flex-1 px-4 py-3">
         <div ref={boxRef} className="flex h-full w-full items-center overflow-hidden">
-          <div ref={flowRef} className="w-full" style={{ fontSize: "20px", lineHeight: BASE_LINE }}>
-            <Segs views={views} p={page.p} />
+          <div ref={slideRef} className="w-full will-change-transform">
+            <div ref={flowRef} className="w-full" style={{ fontSize: "20px", lineHeight: BASE_LINE }}>
+              <Segs views={views} p={page.p} />
+            </div>
           </div>
         </div>
         {/* Copie invisible de la page entière, servant uniquement à mesurer le découpage */}
@@ -353,7 +462,7 @@ export default function MushafReader({ page }: { page: MushafPage }) {
         <div className="mx-auto max-w-2xl px-4 pb-2 pt-2">
           <div className="mb-2 flex items-center justify-between">
             {/* Gauche = suivant (lecture de droite à gauche) */}
-            <button type="button" onClick={goNext} disabled={!hasNext} aria-label="Page suivante" className={navBtn}>
+            <button type="button" onClick={() => turn("next")} disabled={!hasNext} aria-label="Page suivante" className={navBtn}>
               <ChevronLeft className="h-6 w-6" />
             </button>
 
@@ -366,7 +475,7 @@ export default function MushafReader({ page }: { page: MushafPage }) {
               )}
             </div>
 
-            <button type="button" onClick={goPrev} disabled={!hasPrev} aria-label="Page précédente" className={navBtn}>
+            <button type="button" onClick={() => turn("prev")} disabled={!hasPrev} aria-label="Page précédente" className={navBtn}>
               <ChevronRight className="h-6 w-6" />
             </button>
           </div>
