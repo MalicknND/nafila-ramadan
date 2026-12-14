@@ -7,14 +7,14 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gouddi gui ndieuk ci wéérou Koor",
     titleFrench: "1ère Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou",
         count: 2,
       },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 2 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 2 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 2 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 2 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff: "Inchallah YALLA danako haramal ci Sawara. Té bou gnaané haadiom, YALLA danako fadie."',
@@ -27,9 +27,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaarélou Goudi ci Wéérou Koor",
     titleFrench: "2ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Inna Ahtaynaaka",
+        name: "Inna Ahtaynaaka", sura: 108,
         nameWolof: "Inna Ahtaynaaka fouki yoone",
         count: 10,
       },
@@ -45,13 +45,13 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnatéélou Goudi ci wérou koor",
     titleFrench: "3ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou",
         count: 4,
       },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 4 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 4 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Dana mélni kou goréél diouniy diaam ak kou diokh ndogou diouniy niou woor. Wodd diouniy niou raflé. Léél diouni niou khiif. Désnako thia bindal yitam touyaba diou tolouni limoub dianaaw yépp. Désnako défal liniouy défal diami yalla yi gueuneu baakh ak gni déé si kharé té désouniouko fitnal ci baméél. Té désouko mbougueul."',
@@ -64,8 +64,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnénetéélou goudi ci wéérou koor",
     titleFrench: "4ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 3 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 3 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déf "Inchallah Désnako diégueul bakaram yépp balamo diougué famoukadone dioulé. Té désnako bindal touyaaba diou tolou ni diamoug yalla diouniy nitt (1000 personnes)."',
@@ -78,9 +78,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Diouromélou goudi ci wéérou koor",
     titleFrench: "5ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Alam Nashra", nameWolof: "Alam Nashra", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 3 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Alam Nashra", sura: 94, nameWolof: "Alam Nashra", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 3 },
     ],
     benefitsWolof:
       "Serigne bi néna kouko déff \"Inchallah Dana mélni kou hadje diouniy yoon (1000 fois) houmra diouniy yoon (1000 fois). Désnako mouseul ci ag gnakk (Pauvreté). Désna doli weurseugam. Té haraf wouciné désnako thia bindal gnaari malaaka (2 anges) youy far ay gnaawtééfam diko bindal ay yiww. Désnako thia yeukatil ay daradiaa ba bés bay délouciwaat déw'ene. Té bou faato désnako bindal touyaabay kou d'eé thji djihaad. Té désnako diégal bakaaram yépp. Té desnako mouseul thji métitou déé. Té faw dana am ngueureumal yalla. Té bou faatou désnakou oubil ci baméélam bounti aldiana mou disa khéwlou ba kérog bésou pénthi ba.\"",
@@ -93,8 +93,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Diourom bénéélou goudi ci wéérou koor",
     titleFrench: "6ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 12 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 12 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah mél nani kou diouli diouniy rakaat (1000 rakaat) ci makamatoul Ibrahim. Diouli ci diakay Makka diouniy rakaat (1000 Rakaat). Sarakhé diouniy deureum. Léél diouni niou khiif. Té bou gnaané désnako nangou. Mélnani yitt kou diokh ndogou khéétou yonénte bi sala lahou aleyhi wasalam wépp. Bou faatou yitt gnou boléko ci gni déé ci djihaad té désnako mouseul thji métitou déé. Té baméélam désnakako défal mou bokk thia daaray aldiana ya. Té bouy dékki dana andak léér kou mélni diante bi. Ta dana tabi aldiana té désouko khiisaab. Té sa mbolom yonénte ya lay bokk bou euleugué."',
@@ -107,9 +107,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Diourom gnaarélou goudi ci wéérou koor",
     titleFrench: "7ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 7 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 7 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 7 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 7 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Laaya diouci né désnako thja bindal aw yiww. Dana mélni kou sarakh\'e diouniy dinaar. Té loumou gnaane yalla mou maykako. Té désnako thja bindal touyaaba you tolou ni limoum béssou adouna yépp. Haraf wou thji né désnako thia tabakhal keur gou reuy thja aldiana."',
@@ -122,8 +122,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Goudik diourom gnatéél ga ci wéérou koor",
     titleFrench: "8ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 12 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 12 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah kharaf wou thji nék désnako thja bindal touyabay diamou yalla diouniy atte (1000 ans). Dana mélni yitt kou léél khéétou yonénte bi wépp salla lahou tahala haleyhi wa hala alihi wa sahbihi wasalama tasliman diourom gnaar foukki atte (70 ans) you matt. Boolé thja mandal léén, wodouléén. Mélnani yitt kou goréél diouniy diaam. Ta bousa gnaané yalla mou nangouko. Ta bouy dékki dana dékki waalé ag léér. Ta bouy diégui siraate ni ag mélakh lay mél. Ta désnako ramboulo diourom gnar foukki nitt (70 personnes) gno khamni sawara yayone naléén."',
@@ -136,9 +136,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Goudik diourom gnéntéél ga ci wéérou koor",
     titleFrench: "9ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Tabat Yada", nameWolof: "Tabat Yada", count: 3 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Tabat Yada", sura: 111, nameWolof: "Tabat Yada", count: 3 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 1 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah désnako thja bindal touyabay mougnkatt yépp ak santekatt yépp. Ta dana mélni wathiéna ab kaamil. Ta désnako thja bindal touyabay kou diamou yalla diourom gnaar foukki atte (70 ans) yo khamni dako yéndo woor, fananéko diouli. Ta désna digueul gnari malaka (2 anges) youy farr ay bakaaram di binde ay fouyabam ba béssou pégnthie ba. Ta yalla dana nangou ay diouléém aki kooram. Ta danako dimbali, danako takhawou yittam ba kéne douko mana. Ta danako mousal thji saytaané ak ndiakkaré yépp. Ta bou bessou pénthie ba désnako boolé thja gnanga khamni dougnou djiss louléne di ragal lo ba louléne di diakk\'lo. Ta désnako oubil diourom gnatti bountou aldiana yépp mou dougou thja bouko néékh. Ta désouko khisaab."',
@@ -151,10 +151,10 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ci wéérou koor",
     titleFrench: "10ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Ayatul Kursi", nameWolof: "Ayatoul Koursiyou", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Ayatul Kursi", sura: 2, ayah: 255, nameWolof: "Ayatoul Koursiyou", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou fil Laylatoul Qadr",
         count: 12,
       },
@@ -170,14 +170,14 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak béne ci wéérou koor",
     titleFrench: "11ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou fil Laylatoul Qadr",
         count: 7,
       },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 7 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 7 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 7 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 7 },
     ],
     extraInstructions: {
       wo: 'Bou seulmalé mou wakh "Laa hawla walaa houwata ilaa bil lahil haliyil hasim" (20 fois). Sou paré mou téksi "Al ahouma salli hala sayidina Mouhamadin wa salim" (70 fois).',
@@ -194,8 +194,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak gnaar ci wéérou koor",
     titleFrench: "12ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 6 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 6 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Désnako woutal thja aldiana diourom gnati diouniy sokhna (8000 femmes). Té désnako boolé thja Deukeundo yonént bi Mouhamed (s.a.w). Té mélnani kou diangue Tawréte ak Inedjil ak Saboor ak Fourkhaan. Té yitt désnako diégal bakaaram yépp loumou bari bari donté tolouni dousou guédi gui. Té désnako thja bindeul touyaabay diamouk yalla diourom gnaar fouki atte (70 ans). Mélnani yitt kou goorél diouniy diaam. Té bou bésou pénc baa désnako rambouloo louko soobe thji gni naroone dém safara. Ta dana tabbi aldiana té désouko khisaab."',
@@ -208,8 +208,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak gnatte ci wéérou koor",
     titleFrench: "13ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 5 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 5 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Désnako tabakhal keur gou reuy thia aldiana loo khamni dana ame diourom gnaari néék (7 chambres) yoo khamni lépp wourouss laydoone. Néék bouci né dana ame diouniy lall (1000 lits). Lall bouci né béne sokhna (Une femme) dana thja nékk. Ta désnako thja bindeul touyaabay kou woor gnaar fouki atte (20 ans) ak kou diouli diouniy rakaat (1000 rakaat)."',
@@ -222,8 +222,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak gnénte ci wéérou koor",
     titleFrench: "14ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Iza Ja'a (Issa Diaaha)", nameWolof: "Isaa Diaaha", count: 7 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Iza Ja'a (Issa Diaaha)", sura: 110, nameWolof: "Isaa Diaaha", count: 7 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Dana mélni kou sarakhé diouniy dinaar. Goréél diouniy diaam. Léél diouni gnou khiif. Ta désnako nangoul ag diouléém ak kooram. Té désnako mouseul thji bépou ayou adouna ak alahira. Té sou bésou pénthi ba dana bokk thja gninga khamni dougnou diakk dougnou tiite. Ta désnako ramboulo thia gna thia naron dém sawara. Louko soob mou yobouléne aldiana té désouléne khisaab."',
@@ -236,9 +236,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak diourom ci wéérou koor",
     titleFrench: "15ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Iza Ja'a (Issa Diaaha)", nameWolof: "Isaa Diaaha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 35 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Iza Ja'a (Issa Diaaha)", sura: 110, nameWolof: "Isaa Diaaha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 35 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-cha-allah Désnako nangoul ag diouléém ak kooram. Té lépp loumou masa déf thji ay gnaawtééf désnakako sopil ay yiww. Té haraf wouthji nék désnako thja tabakhal ab deuk bou magg thja aldiana. Mélnani yitt kou léél mboléém khéétou yonente bi Sala lahou tahala aleyhi wasalam."',
@@ -251,9 +251,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak diourom béne ci wérou koor",
     titleFrench: "16ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Az-Zalzala (Issa Zoulzilati)",
+        name: "Az-Zalzala (Issa Zoulzilati)", sura: 99,
         nameWolof: "Issa Zoulzilati",
         count: 10,
       },
@@ -269,13 +269,13 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak diourom gnaar ci wéérou koor",
     titleFrench: "17ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou fil Laylatoul Qadr",
         count: 2,
       },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 2 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 2 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Inchallah Désnako bindeul touyaaba diou tolouni limoube ka ndieuka kham yalla ba kiko moudia kham. Bou féké dafa tawafoone dana wérr. Bou améwoone borr yalla danako faye. Bou nékone thji ndiakharé, yalla dana wagni ndiakharé la té désnako mouseul thji safara."',
@@ -288,10 +288,10 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak diourom gnatt ci wéérou koor",
     titleFrench: "18ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-A'la (Sabihisma)", nameWolof: "Sabihisma", count: 1 },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-A'la (Sabihisma)", sura: 87, nameWolof: "Sabihisma", count: 1 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 1 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-cha-allah Mélnani kou mom adouna sépp ak lisi biiram ba nopi doundéko ci yoonou yalla. Té haraf wouci né désnako thja tabakhal deukk bou reuy thja aldiana. Mélnani yitt kou diaamou yalla diourom gnaar fouki atte (70 ans) yo khamné dako yéndo woor di fanano diouli. Mélnani yitt kou diangue Al Hurane téméri yoone, hadi téméri yoone, houmra tééméri yoone. Té désnako bindal touyaaba dio khamné yalla rék mo kham namou tolou. Té bala guéne adouna dana guis keureum thja aldiana. Té bou béss pénc baa dou guiss loumou raggal wala loukoy diakk lo ba bamouy tabbi aldiana."',
@@ -304,8 +304,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Foukéélou goudi ak diourom gnénte ci wéérou koor",
     titleFrench: "19ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 7 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 7 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "Incha-allah gogou diouli ag payam moodi aldiana. Té kouko déf yalla danako mouseul thji lépp loumou raggal. Té bou gnaané haadiom yalla danakako fadial. Té saytaané danakoy daw ta faw dana déé yaalé ag Nguém. Ta kouréél bay diaka tabbi Aldiana thialay bokk."',
@@ -318,9 +318,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ci wéérou koor",
     titleFrench: "20ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Inna anzalnahou", nameWolof: "Inna Anzalnahou", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 3 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Inna anzalnahou", sura: 97, nameWolof: "Inna Anzalnahou", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 3 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah Désnako bindeul touyaaba diou toloni limoub mboolém lou nitte masa déf thji lou baakh. Té désnako diégueul mboolém bakaaram yépp you ndieuk ak you moudiou. Té yalla danako mouseul thji leundeum leundeumou baméél. Té bouy douggou aldiana yonénte bi sala lahou aleyhi wasalam lay andal."',
@@ -333,8 +333,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak béne ci wéérou koor",
     titleFrench: "21ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 20 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 20 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah Mélnani kou mom adouna ak lathia biiram doundéléko thji yoonou yalla. Mélnani yitt kou diangue tééré yi mouy Tawrééte, Inedjil, Saboor ak Four\'haane. Té souy guéne adouna dana mélni béss bamou dioudo thji gnakk bakaar."',
@@ -347,16 +347,16 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar Foukéélou goudi ak gnaar ci wéérou koor",
     titleFrench: "22ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-A'la (Sabihisma)", nameWolof: "Sabihisma", count: 3 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-A'la (Sabihisma)", sura: 87, nameWolof: "Sabihisma", count: 3 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou",
         count: 3,
       },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 3 },
-      { name: "Al-Falaq", nameWolof: "Falahi", count: 3 },
-      { name: "An-Nas", nameWolof: "Nasi", count: 3 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 3 },
+      { name: "Al-Falaq", sura: 113, nameWolof: "Falahi", count: 3 },
+      { name: "An-Nas", sura: 114, nameWolof: "Nasi", count: 3 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah yalla danako tabakhal thja aldiana diourom gnaar fouki deuk yo khamni diouniy keur dana thja nék. Keur gou nék diouniy négg dana thja nék. Néég yo khamné wourous ak xaaliss lagnouy doone. Té néég bouci né diouniy lall dana thja né. Té lall bouci nék ab sokhna danathja nék."',
@@ -369,13 +369,13 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak gnatt ci wéérou koor",
     titleFrench: "23ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "An-Nasr (iza jaa nasrou Allah)",
+        name: "An-Nasr (iza jaa nasrou Allah)", sura: 110,
         nameWolof: "Isédiaha Nasrou Lahi",
         count: 5,
       },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 5 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 5 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah Désnako diégueul bakaaram yépp. Té désna digueul gnaari malaka (2 anges) youy far ay gnaawtéfam diko bindeul ay yiww ba béss ba délou si thja att masi téggou. Té sou faato ci diganté bi désnako bindeul touyabay kou déé thji djihaad. Té dina dékiwaalé ag léér. Té bouy diéggui chiraate ni agg mélakh lay mél."',
@@ -388,8 +388,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar Foukéélou goudi ak gnénte ci wéérou koor",
     titleFrench: "24ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 3 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 3 },
     ],
     benefitsWolof:
       'Serigne bi néna kou déff nafila gui "In-cha-allah dana tabbi aldiana té désouko hisaab."',
@@ -402,8 +402,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak diourom ci wéérou koor",
     titleFrench: "25ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 4 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 4 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah Balamo diougué famoukadone déffé yalla souniou borom danako diégueul bakaaram yépp té douko masa mbougueul moukk."',
@@ -416,9 +416,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak diourom béne ci wéérou koor",
     titleFrench: "26ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Qari'a", nameWolof: "Al Haari'atou", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 5 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Qari'a", sura: 101, nameWolof: "Al Haari'atou", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 5 },
     ],
     extraInstructions: {
       wo: "Bou noppé mou diégalou yalla loumou mane.",
@@ -435,9 +435,9 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak diourom gnaar ci wéérou koor",
     titleFrench: "27ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
       {
-        name: "Al-Qadr (Inna Anzalnahou)",
+        name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou",
         count: 10,
       },
@@ -453,10 +453,10 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak diourom gnatt ci wéérou koor",
     titleFrench: "28ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "At-Tin (Watiini)", nameWolof: "Watiini", count: 5 },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 5 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 5 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "At-Tin (Watiini)", sura: 95, nameWolof: "Watiini", count: 5 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 5 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 5 },
     ],
     extraInstructions: {
       wo: "Bou noppé mou diégalou Yalla loumou mane.",
@@ -473,10 +473,10 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Gnaar foukéélou goudi ak diourom gnénte ci wéérou koor",
     titleFrench: "29ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "At-Tin (Watiini)", nameWolof: "Watiini", count: 5 },
-      { name: "Al-Kafiroun", nameWolof: "Kafirouna", count: 5 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 5 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "At-Tin (Watiini)", sura: 95, nameWolof: "Watiini", count: 5 },
+      { name: "Al-Kafiroun", sura: 109, nameWolof: "Kafirouna", count: 5 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 5 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-chaallah Désnako djégueul bakaaram you ndieuk ak you moudiou."',
@@ -489,8 +489,8 @@ export const nafilaData: NafilaNight[] = [
     titleWolof: "Goudig fanewéér ga ci wéérou koor",
     titleFrench: "30ème Nuit du mois de Ramadan",
     surahs: [
-      { name: "Al-Fatiha", nameWolof: "Fatiha", count: 1 },
-      { name: "Al-Ikhlass", nameWolof: "Ikhlass", count: 11 },
+      { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
+      { name: "Al-Ikhlass", sura: 112, nameWolof: "Ikhlass", count: 11 },
     ],
     benefitsWolof:
       'Serigne bi néna kouko déff "In-cha-allah Yalla danako tabakhal Keur thja Aldiana."',

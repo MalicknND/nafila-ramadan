@@ -90,6 +90,7 @@ function getDaysSince(date: Date): number {
 }
 
 interface RamadanStartContextType {
+  ready: boolean; // localStorage lu
   startDate: string | null;
   setStartDate: (date: Date) => void;
   clearStartDate: () => void;
@@ -154,6 +155,7 @@ export function RamadanStartProvider({ children }: { children: ReactNode }) {
   const laylatulQadrNight = startDate ? getLaylatulQadrNight(startDate) : null;
 
   const value: RamadanStartContextType = {
+    ready: mounted,
     startDate,
     setStartDate,
     clearStartDate,

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -104,7 +103,8 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-amiri: "Amiri", serif;
+  --font-amiri: var(--font-amiri-src), "Amiri", serif;
+  --font-warsh: "UthmanicWarsh", serif;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -135,11 +135,11 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Amiri", serif;
+  font-family: var(--font-amiri-src), "Amiri", serif;
 }
 
 .font-amiri {
-  font-family: "Amiri", serif;
+  font-family: var(--font-amiri-src), "Amiri", serif;
 }
 
 @layer base {
@@ -150,3 +150,39 @@ h4 {
     @apply bg-background text-foreground;
   }
 }
+/* Police du Coran en riwayat Warsh (KFGQPC Uthmanic Warsh) */
+@font-face {
+  font-family: "UthmanicWarsh";
+  src: url("/fonts/uthmanic_warsh.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-warsh {
+  font-family: "UthmanicWarsh", serif;
+  font-feature-settings: "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Motif d'étoile à 8 branches (discret) */
+.bg-star-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l4.6 9.4L38 9l-4.4 9.4L43 24l-9.4 5.6L38 39l-9.4-4.4L24 44l-4.6-9.4L10 39l4.4-9.4L5 24l9.4-5.6L10 9l9.4 4.4z' fill='none' stroke='%23c9a24b' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 48px 48px;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+html { scroll-behavior: smooth; }
