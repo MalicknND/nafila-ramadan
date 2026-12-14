@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Amiri, Inter } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource/amiri/latin-400.css";
+import "@fontsource/amiri/latin-700.css";
+import "@fontsource/amiri/arabic-400.css";
+import "@fontsource/amiri/arabic-700.css";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { LanguageProvider, RamadanStartProvider } from "@/components/Providers";
@@ -46,17 +50,6 @@ export const metadata: Metadata = {
 export const viewport = {
   themeColor: "#1a3d2e",
 };
-const amiri = Amiri({
-  subsets: ["latin", "arabic"],
-  weight: ["400", "700"],
-  variable: "--font-amiri-src",
-  display: "swap",
-});
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
 
 export default function RootLayout({
   children,
@@ -64,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={amiri.variable} suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -72,7 +65,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${inter.className}`}>
+      <body className="font-sans">
 <LanguageProvider>
         <RamadanStartProvider>
           {children}

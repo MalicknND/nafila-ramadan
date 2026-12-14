@@ -20,7 +20,7 @@ const COLORS = {
 const STAR_PATTERN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l4.6 9.4L38 9l-4.4 9.4L43 24l-9.4 5.6L38 39l-9.4-4.4L24 44l-4.6-9.4L10 39l4.4-9.4L5 24l9.4-5.6L10 9l9.4 4.4z' fill='none' stroke='%23c9a24b' stroke-width='1.2'/%3E%3C/svg%3E\")";
 
-const AMIRI = "var(--font-amiri-src), 'Amiri', serif";
+const AMIRI = "'Amiri', serif";
 const ACTION_CLASS =
   "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-foreground hover:bg-secondary/50 disabled:opacity-50";
 const EXPORT_WIDTH = 1080;
@@ -71,7 +71,7 @@ export default function ExportImageButton({ night, lang: benefitsLang }: ExportI
         await Promise.all([
           document.fonts.load("40px UthmanicWarsh"),
           document.fonts.load("700 40px " + AMIRI),
-          document.fonts.load("500 28px Inter"),
+          document.fonts.load("500 28px 'Inter Variable'"),
         ]).catch(() => undefined);
         await document.fonts.ready;
       }
