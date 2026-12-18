@@ -21,7 +21,7 @@ function SurahText({ surah }: { surah: Surah }) {
       </p>
     );
   }
-  const ayahs = surah.ayah ? data.ayahs.filter((a) => a.n === surah.ayah) : data.ayahs;
+  const ayahs = surah.ayah ? data.ayahs.filter((a) => a.n >= surah.ayah! && a.n <= (surah.ayahEnd ?? surah.ayah!)) : data.ayahs;
   const pageOfText = parseInt((surah.ayah ? ayahs[0] : data.ayahs[0])?.p ?? "1", 10) || 1;
 
   return (

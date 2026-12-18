@@ -152,7 +152,7 @@ export const nafilaData: NafilaNight[] = [
     titleFrench: "10ème Nuit du mois de Ramadan",
     surahs: [
       { name: "Al-Fatiha", sura: 1, nameWolof: "Fatiha", count: 1 },
-      { name: "Ayatul Kursi", sura: 2, ayah: 255, nameWolof: "Ayatoul Koursiyou", count: 1 },
+      { name: "Ayatul Kursi", sura: 2, ayah: 253, ayahEnd: 254, nameWolof: "Ayatoul Koursiyou", count: 1 },
       {
         name: "Al-Qadr (Inna Anzalnahou)", sura: 97,
         nameWolof: "Inna Anzalnahou fil Laylatoul Qadr",

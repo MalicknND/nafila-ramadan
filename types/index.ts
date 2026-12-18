@@ -4,8 +4,10 @@ export interface Surah {
   count: number;
   /** Numéro de la sourate dans le Coran (1–114) */
   sura: number;
-  /** Si renseigné, seul ce verset est affiché (ex. Ayatul Kursi = 2:255) */
+  /** Si renseigné, seul ce verset est affiché (numérotation Warsh : Ayatul Kursi = 2:253-254) */
   ayah?: number;
+  /** Dernier verset de la plage commençant à `ayah` (par défaut, `ayah` seul) */
+  ayahEnd?: number;
 }
 
 export interface NafilaNight {
