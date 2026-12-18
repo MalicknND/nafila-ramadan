@@ -12,7 +12,7 @@ import { MAX_ZOOM, ZOOM_FACTORS, useReaderZoom } from "@/lib/readerZoom";
 const MIN_FONT = 9; // px
 const MAX_FONT = 38; // px
 const BASE_LINE = 1.95;
-const MAX_LINE = 3.1;
+const MAX_LINE = 3.3;
 
 const ENTER_KEY = "nafila-reader-enter";
 const DIR_KEY = "nafila-reader-dir";
@@ -169,15 +169,23 @@ export default function MushafReader({ page }: { page: MushafPage }) {
         const r = rs[rs.length - 1];
         return r.bottom + Math.max(0, (lineH - r.height) / 2);
       };
-      next = [];
-      let start = 0;
-      while (start < total) {
-        const top = topOf(start);
-        let end = start + 1;
-        while (end < total && bottomOf(end) - top <= H * 0.97) end++;
-        next.push(end);
-        start = end;
+      // Plus petit nombre de morceaux possible, puis répartition la plus équilibrée (moins de vide en bas de page)
+      const tops = flat.map((_, k) => topOf(k));
+      const bottoms = flat.map((_, k) => bottomOf(k));
+      const best: { n: number; cost: number; from: number }[] = [{ n: 0, cost: 0, from: -1 }];
+      for (let j = 1; j <= total; j++) {
+        let b: { n: number; cost: number; from: number } | null = null;
+        for (let i = j - 1; i >= 0; i--) {
+          const h = bottoms[j - 1] - tops[i];
+          if (h > H * 0.97 && j - i > 1) break;
+          const gap = Math.max(0, H - h);
+          const cand = { n: best[i].n + 1, cost: best[i].cost + gap * gap, from: i };
+          if (!b || cand.n < b.n || (cand.n === b.n && cand.cost < b.cost)) b = cand;
+        }
+        best[j] = b!;
       }
+      next = [];
+      for (let j = total; j > 0; j = best[j].from) next.unshift(j);
     }
     setEnds((prev) => (prev && prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next));
     const idx = next.findIndex((e) => e > anchorRef.current);
@@ -190,7 +198,7 @@ export default function MushafReader({ page }: { page: MushafPage }) {
     const el = flowRef.current;
     if (!box || !el || box.clientHeight === 0) return;
     const H = box.clientHeight;
-    const hi = targetRef.current === 0 ? MAX_FONT : targetRef.current * 1.1;
+    const hi = targetRef.current === 0 ? MAX_FONT : targetRef.current * 1.4;
     fitFont(el, H, MIN_FONT, hi);
 
     // Répartit l'espace restant dans l'interligne pour atteindre le bas de l'écran
